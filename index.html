@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jogo de Clique Animado</title>
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f0f0f0;
+  }
+
+  h1 {
+    margin-bottom: 10px;
+  }
+
+  #gameArea {
+    position: relative;
+    width: 400px;
+    height: 400px;
+    background-color: #fff;
+    border: 2px solid #333;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  #target {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  #info {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+
+  #finalMessage {
+    font-size: 20px;
+    font-weight: bold;
+    color: green;
+  }
+</style>
+</head>
+<body>
+
+<h1>Jogo de Clique Animado!</h1>
+<div id="info">Tempo: 30s | Pontuação: 0</div>
+<div id="gameArea">
+  <div id="target"></div>
+</div>
+<div id="finalMessage"></div>
+
+<!-- Som de clique -->
+<audio id="clickSound" src="https://www.soundjay.com/button/beep-07.wav" preload="auto"></audio>
+
+<script>
+  const target = document.getElementById('target');
+  const gameArea = document.getElementById('gameArea');
+  const info = document.getElementById('info');
+  const finalMessage = document.getElementById('finalMessage');
+  const clickSound = document.getElementById('clickSound');
+
+  let score = 0;
+  let time = 30;
+  let gameRunning = true;
+  let moveInterval = 1000; // velocidade inicial do quadrado
+
+  function getRandomColor() {
+    const letters = '0123456789ABCDEF';
+    let color = '#';
+    for (let i = 0; i < 6; i++) {
+      color += letters[Math.floor(Math.random() * 16)];
+    }
+    return color;
+  }
+
+  function moveTarget() {
+    const maxX = gameArea.clientWidth - target.clientWidth;
+    const maxY = gameArea.clientHeight - target.clientHeight;
+    const randomX = Math.floor(Math.random() * maxX);
+    const randomY = Math.floor(Math.random() * maxY);
+    target.style.left = randomX + 'px';
+    target.style.top = randomY + 'px';
+    
+    // Piscar
+    target.style.opacity = '0.3';
+    setTimeout(() => target.style.opacity = '1', 150);
+
+    target.style.backgroundColor = getRandomColor();
+  }
+
+  target.addEventListener('click', () => {
+    if (!gameRunning) return;
+    score++;
+    info.textContent = `Tempo: ${time}s | Pontuação: ${score}`;
+
+    // Toca som
+    clickSound.currentTime = 0;
+    clickSound.play();
+
+    // Aumenta velocidade do quadrado conforme pontuação
+    if (moveInterval > 200) {
+      moveInterval -= 20; 
+      clearInterval(moveTimer);
+      moveTimer = setInterval(moveTarget, moveInterval);
+    }
+
+    moveTarget();
+  });
+
+  // Inicializa posição
+  moveTarget();
+
+  // Quadrado se movendo sozinho
+  let moveTimer = setInterval(moveTarget, moveInterval);
+
+  // Timer do jogo
+  const gameTimer = setInterval(() => {
+    if (time > 0) {
+      time--;
+      info.textContent = `Tempo: ${time}s | Pontuação: ${score}`;
+    } else {
+      clearInterval(gameTimer);
+      clearInterval(moveTimer);
+      gameRunning = false;
+      target.style.display = 'none';
+      finalMessage.textContent = `Fim do jogo! Sua pontuação final: ${score}`;
+    }
+  }, 1000);
+</script>
+
+</body>
+</html>
